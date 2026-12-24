@@ -21,6 +21,32 @@ test("life advances deterministically from its seed and accounts for actions", (
   assert.ok(first.events.some((event) => event.type === "explore" || event.type === "rest"));
 });
 
+test("organisms recover curiosity while resting and return to exploration", () => {
+  const world = createWorld(2026);
+  const organism = world.organisms[0]!;
+  organism.energy = 100;
+  organism.curiosity = 0;
+
+  for (let tick = 0; tick < 30; tick++) advanceWorld(world);
+
+  const actions = world.events
+    .filter((event) => event.organismId === organism.id)
+    .map((event) => event.type);
+  assert.ok(actions.includes("rest"), "organism should rest to recover curiosity");
+  assert.ok(actions.includes("explore"), "organism should resume exploration after recovery");
+  assert.ok(organism.curiosity > 0 && organism.curiosity <= 100);
+});
+
+test("the initial population does not remain permanently in the rest action", () => {
+  const world = createWorld(7);
+  for (let tick = 0; tick < 30; tick++) advanceWorld(world);
+
+  const exploredOrganisms = new Set(
+    world.events.filter((event) => event.type === "explore").map((event) => event.organismId)
+  );
+  assert.ok(exploredOrganisms.size >= 5, "at least half of the initial population should explore");
+});
+
 test("reproduction creates descendants with inherited traits and bounded mutation", () => {
   const world = createWorld(123);
   for (const organism of world.organisms) { organism.age = 8; organism.energy = 100; organism.curiosity = 0; }
