@@ -825,3 +825,52 @@ footer {
 .brain-query input { min-width:0; flex:1; border:1px solid #294459; border-radius:6px; background:#09131e; color:#d9e9f1; padding:7px; font-size:10px; }
 .brain-query button { border:1px solid #2c594f; background:#102521; color:#75d8b9; border-radius:6px; padding:6px 9px; font-size:9px; cursor:pointer; }
 @media (max-width:760px) { .life-hero { align-items:flex-start; flex-direction:column; } .life-columns { grid-template-columns:1fr; } .life-metrics { grid-template-columns:1fr 1fr; } }
+
+
+/* Individual Brain Observatory */
+.brain-observatory { display:flex; flex-direction:column; gap:11px; margin-top:12px; min-width:0; }
+.brain-observatory-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.brain-observatory-head h3 { margin:5px 0 2px; color:#e1f1f0; font-size:15px; }
+.brain-observatory-head small,.brain-observatory-head>div>small { color:#8198aa; font-size:9px; }
+.brain-observatory-actions { display:flex; gap:5px; min-width:0; }
+.brain-observatory-actions input { min-width:80px; width:145px; border:1px solid #294459; border-radius:6px; background:#09131e; color:#d9e9f1; padding:7px; font-size:10px; }
+.brain-observatory-actions button,.brain-map-toolbar button,.brain-neuron-detail button { border:1px solid #2c594f; background:#102521; color:#75d8b9; border-radius:6px; padding:6px 8px; font-size:9px; cursor:pointer; }
+.brain-observatory-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+.brain-observatory-metrics>div { display:grid; grid-template-columns:16px 1fr; align-items:center; gap:2px 5px; padding:8px; border:1px solid #23384b; border-radius:7px; background:#0a1622; color:#70dcb8; }
+.brain-observatory-metrics b { color:#e1f1f0; font-size:15px; }
+.brain-observatory-metrics span { grid-column:2; color:#8198aa; font-size:8px; }
+.brain-map-toolbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.brain-map-toolbar strong { color:#dcebf1; font-size:11px; }
+.brain-map-toolbar small { color:#8198aa; font-size:9px; }
+.brain-map-canvas { overflow:hidden; border:1px solid #20364a; border-radius:8px; background:radial-gradient(ellipse at center,#102334 0%,#08131e 75%); }
+.brain-map-canvas svg { display:block; width:100%; min-height:190px; max-height:370px; }
+.brain-map-legend { display:flex; gap:12px; flex-wrap:wrap; color:#8da4b5; font-size:9px; }
+.brain-map-legend span { display:flex; align-items:center; gap:5px; }
+.brain-legend-node,.brain-legend-signal,.brain-legend-inhibitory { display:inline-block; width:8px; height:8px; border-radius:50%; background:#7898c4; }
+.brain-legend-signal { background:#55e0b1; }
+.brain-legend-inhibitory { background:#e47e86; }
+.brain-observatory-empty { display:flex; flex-direction:column; align-items:center; gap:7px; padding:28px 12px; border:1px dashed #2a4358; border-radius:8px; color:#78d9b8; text-align:center; }
+.brain-observatory-empty strong { color:#dcebf1; font-size:11px; }
+.brain-observatory-empty span,.brain-observatory-warning { color:#91a7b7; font-size:9px; }
+.brain-observatory-warning { color:#e4b878; }
+.brain-neuron-detail { display:flex; flex-direction:column; gap:6px; padding:9px; border:1px solid #2a4358; border-radius:7px; background:#0a1622; }
+.brain-neuron-detail>div:first-child { display:flex; justify-content:space-between; align-items:center; }
+.brain-neuron-detail strong { color:#e0f0ef; font-size:11px; }
+.brain-neuron-detail span,.brain-neuron-detail small,.brain-history-list span { color:#91a7b7; font-size:9px; }
+.brain-history-list { display:flex; flex-direction:column; gap:4px; padding-top:5px; border-top:1px solid #20364a; }
+.brain-history-list b { color:#70dcb8; font-size:9px; }
+.brain-signals-panel { display:flex; flex-direction:column; gap:7px; }
+.brain-signals-panel>.muted { font-size:9px; }
+.brain-signal-row { display:grid; grid-template-columns:minmax(0,1fr) 52px minmax(85px,auto); gap:6px; align-items:center; padding:6px 0; border-bottom:1px solid #203246; color:#afc0cd; font-size:9px; }
+.brain-signal-row b { text-align:right; color:#dcebf1; font-variant-numeric:tabular-nums; }
+.brain-signal-row em { text-align:right; font-size:8px; font-style:normal; }
+.signal-ok { color:#65dcb3; }
+.signal-stopped { color:#e3b579; }
+.brain-observatory-panel { min-width:0; }
+@media (max-width:760px) {
+  .brain-observatory-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .brain-observatory-actions { width:100%; }
+  .brain-observatory-actions input { flex:1; width:auto; }
+  .brain-signal-row { grid-template-columns:minmax(0,1fr) 45px; }
+  .brain-signal-row em { grid-column:1 / -1; text-align:left; }
+}
