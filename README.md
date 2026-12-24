@@ -1,4 +1,31 @@
-# Neural Brain — versão 0.3.0
+# Neural Artificial Life — em transformação
+
+Ecossistema local de vida artificial em construção. O Neural Core original permanece como camada cognitiva preservada; a nova interface abre no observatório da simulação.
+
+## Fundação atual da simulação
+
+- Mundo persistido no SQLite existente, com cinco regiões cognitivas e recursos renováveis.
+- Dez organismos iniciais com genomas individuais de dez traços delimitados.
+- Scheduler central com controles de iniciar, pausar e avançar um tick; velocidade configurável pela API.
+- Metabolismo com exploração e descanso condicionados a energia/curiosidade, consumo de recursos, integridade e morte.
+- Reprodução com dois progenitores, combinação de traços, mutação limitada e eventos registrados.
+- Adapter cognitivo conecta cada organismo a uma instância isolada da fachada pública `NeuralBrain`; experiências de exploração/descanso e snapshots são persistidos por organismo.
+- Consulta individual de associações pelo endpoint `/api/life/organisms/:id/brain?cues=...` e no observatório.
+- A simulação e a evolução determinística funcionam sem Ollama. Ollama permanece disponível para as funcionalidades antigas de conversa.
+
+O que ainda não foi implementado: consolidação durante sono, cooperação/competição, avaliação evolutiva multiobjetivo, extinção de espécies, pesquisa autônoma e árvore de linhagem completa. O aprendizado associativo atual usa as rotinas existentes do Neural Core; os traços `learningRate` e `memoryConsolidation` ainda são dados genômicos e não parametrizam o Core.
+
+### Controles da API
+
+- `GET /api/life/world`
+- `POST /api/life/start`
+- `POST /api/life/pause`
+- `POST /api/life/step` com `{ "count": 1 }`
+- `PATCH /api/life/speed` com `{ "speedMs": 1500 }` (250–60.000 ms)
+
+O estado atual fica em `app_state` na chave `artificial-life-world`; a simulação retoma após reinicialização quando estava em execução.
+
+## Neural Core preservado
 
 Rede associativa dinâmica integrada a uma LLM local via Ollama.
 

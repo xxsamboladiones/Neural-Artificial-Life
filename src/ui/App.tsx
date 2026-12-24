@@ -17,6 +17,7 @@ import { ExperimentLab } from "./ExperimentLab";
 import { LossChart } from "./LossChart";
 import { NeuralMap } from "./NeuralMap";
 import { PlatformStudio } from "./PlatformStudio";
+import { LifeObservatory } from "./LifeObservatory";
 
 type ActivationFn = "sigmoid" | "relu" | "step" | "bipolar_step" | "tanh" | "linear";
 
@@ -133,7 +134,7 @@ interface ChatMessage {
 const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:3001";
 
 export default function App() {
-  const [tab, setTab] = useState<"network" | "lab" | "platform">("platform");
+  const [tab, setTab] = useState<"life" | "network" | "lab" | "platform">("life");
   const [state, setState] = useState<BrainApiState | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedSynapseId, setSelectedSynapseId] = useState<string | null>(null);
@@ -539,11 +540,12 @@ export default function App() {
             <Brain size={23} />
           </div>
           <div>
-            <h1>NEURAL BRAIN</h1>
-            <p>Hybrid Neural Network + Local LLM · v0.3</p>
+            <h1>NEURAL ARTIFICIAL LIFE</h1>
+            <p>Persistent artificial life and evolution ecosystem</p>
           </div>
         </div>
         <nav className="nav-tabs">
+          <button className={tab === "life" ? "active" : ""} onClick={() => setTab("life")}><Activity size={14} /> Vida Artificial</button>
           <button
             className={tab === "network" ? "active" : ""}
             onClick={() => setTab("network")}
@@ -583,7 +585,7 @@ export default function App() {
 
       {error && <div className="error">{error}</div>}
 
-      <section className="stats">
+      {tab !== "life" && <section className="stats">
         <Metric
           icon={<Network size={16} />}
           label="NEURÔNIOS"
@@ -628,9 +630,11 @@ export default function App() {
           label="EXPERIÊNCIAS"
           value={state?.stats.experiences ?? "—"}
         />
-      </section>
+      </section>}
 
-      {tab === "platform" ? (
+      {tab === "life" ? (
+        <LifeObservatory apiBase={API} headers={operatorHeaders} />
+      ) : tab === "platform" ? (
         <PlatformStudio apiBase={API} operatorHeaders={operatorHeaders} />
       ) : tab === "lab" ? (
         <ExperimentLab apiBase={API} />

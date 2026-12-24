@@ -50,6 +50,8 @@ import {
   createDiscoveryDemoDataset,
   discoverConceptRules,
 } from "../src/core/neural-core/discovery-lab.js";
+import { advanceWorld, createWorld, setWorldRunning, setWorldSpeed, type LifeWorld } from "../src/simulation/life-world.js";
+import { OrganismBrainAdapter } from "../src/life/organism-brain-adapter.js";
 
 export const app = express();
 const allowedOrigins = new Set([
@@ -145,6 +147,40 @@ function optionalBoundedNumber(value: unknown, min: number, max: number): number
 const store = getDefaultStore();
 const loadedBrainState = store.loadState();
 const brain = new NeuralBrain(loadedBrainState);
+let lifeWorld = store.getAppState<LifeWorld>("artificial-life-world") ?? createWorld();
+for (const organism of lifeWorld.organisms) organism.brainReference ??= `organism-brain:${organism.id}`;
+store.setAppState("artificial-life-world", lifeWorld);
+const organismBrains = new Map<string, OrganismBrainAdapter>();
+function getOrganismBrain(organismId: string): OrganismBrainAdapter {
+  let adapter = organismBrains.get(organismId);
+  if (!adapter) {
+    adapter = new OrganismBrainAdapter(organismId, store.getAppState(`organism-brain:${organismId}`) ?? undefined);
+    organismBrains.set(organismId, adapter);
+  }
+  return adapter;
+}
+function recordLifeExperience(event: LifeWorld["events"][number]) {
+  const organism = lifeWorld.organisms.find((candidate) => candidate.id === event.organismId);
+  if (!organism) return;
+  const concepts = ["life", event.type, organism.region.toLowerCase(), event.type === "explore" ? "discovery" : event.type === "rest" ? "recovery" : "change"];
+  const adapter = getOrganismBrain(organism.id);
+  adapter.experience(`${organism.name}: ${event.detail}`, concepts);
+  store.setAppState(organism.brainReference, adapter.snapshot());
+}
+function recordCurrentTickExperiences() {
+  for (const event of lifeWorld.events.filter((item) => item.tick === lifeWorld.tick && ["explore", "rest"].includes(item.type))) recordLifeExperience(event);
+}
+let lifeTimer: ReturnType<typeof setInterval> | null = null;
+function persistLifeWorld() { store.setAppState("artificial-life-world", lifeWorld); }
+function scheduleLifeWorld() {
+  if (lifeTimer) clearInterval(lifeTimer);
+  lifeTimer = lifeWorld.running ? setInterval(() => {
+    lifeWorld = advanceWorld(lifeWorld);
+    recordCurrentTickExperiences();
+    persistLifeWorld();
+  }, lifeWorld.speedMs) : null;
+}
+scheduleLifeWorld();
 // Platform API v1 persists agent memories separately from the shared Neural Core graph.
 app.use("/api/v1", createPlatformRouter(store.db));
 const removedInvalidNeurons = loadedBrainState.neurons.length - brain.state.neurons.length;
@@ -294,6 +330,36 @@ app.get("/api/state", (_req, res) => {
     config: brain.state.config,
     stats: getExtendedStats(),
   });
+});
+
+app.get("/api/life/world", (_req, res) => res.json(lifeWorld));
+app.get("/api/life/organisms/:id/brain", (req, res) => {
+  const organism = lifeWorld.organisms.find((item) => item.id === req.params.id);
+  if (!organism) return res.status(404).json({ error: "Organismo não encontrado." });
+  const adapter = getOrganismBrain(organism.id);
+  const cues = typeof req.query.cues === "string" ? req.query.cues.split(",").map((item) => item.trim()).filter(Boolean) : [];
+  return res.json({ organismId: organism.id, brainReference: organism.brainReference, summary: adapter.summary(), recalled: cues.length ? adapter.recall(cues) : [] });
+});
+app.post("/api/life/start", operatorGuard, (_req, res) => {
+  lifeWorld = setWorldRunning(lifeWorld, true);
+  persistLifeWorld(); scheduleLifeWorld();
+  res.json(lifeWorld);
+});
+app.post("/api/life/pause", operatorGuard, (_req, res) => {
+  lifeWorld = setWorldRunning(lifeWorld, false);
+  persistLifeWorld(); scheduleLifeWorld();
+  res.json(lifeWorld);
+});
+app.post("/api/life/step", operatorGuard, (req, res) => {
+  const count = Math.max(1, Math.min(100, Math.round(Number(req.body?.count) || 1)));
+  for (let index = 0; index < count; index++) { lifeWorld = advanceWorld(lifeWorld); recordCurrentTickExperiences(); }
+  persistLifeWorld();
+  res.json(lifeWorld);
+});
+app.patch("/api/life/speed", operatorGuard, (req, res) => {
+  lifeWorld = setWorldSpeed(lifeWorld, Number(req.body?.speedMs));
+  persistLifeWorld(); scheduleLifeWorld();
+  res.json(lifeWorld);
 });
 
 /**

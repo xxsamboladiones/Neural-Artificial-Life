@@ -4,5 +4,5 @@
     "strict": true, "esModuleInterop": true, "skipLibCheck": true,
     "outDir": "dist", "rootDir": ".", "types": ["node"]
   },
-  "include": ["server/**/*.ts", "src/core/**/*.ts", "src/platform/**/*.ts", "src/adapters/storage/sqlite/**/*.ts"]
+  "include": ["server/**/*.ts", "src/core/**/*.ts", "src/life/**/*.ts", "src/platform/**/*.ts", "src/simulation/**/*.ts", "src/adapters/storage/sqlite/**/*.ts"]
 }

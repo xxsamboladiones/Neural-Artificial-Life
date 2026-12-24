@@ -790,3 +790,38 @@ footer {
 .observer-provenance strong { color:#dcecf8; font-size:12px; line-height:1.5; }
 .observer-provenance small { color:#8fa8be; font-size:10px; line-height:1.45; overflow-wrap:anywhere; }
 .observer-provenance blockquote { margin:3px 0 0; padding:8px 10px; border-left:2px solid #456b84; color:#c0d5e5; background:#101f2d; font-size:11px; line-height:1.5; overflow-wrap:anywhere; }
+
+.life-view { display:flex; flex-direction:column; gap:14px; }
+.life-hero { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:24px; }
+.life-hero h2 { margin:8px 0 5px; font-size:23px; color:#e4f4f1; }
+.life-hero p { margin:0; color:#8ba4b4; font-size:12px; }
+.eyebrow { color:#62e0b2; font-size:9px; letter-spacing:1.5px; }
+.life-controls { display:flex; gap:8px; flex-shrink:0; }
+.life-controls button { display:flex; align-items:center; gap:7px; border:1px solid #2f7d68; border-radius:8px; padding:9px 12px; background:#143634; color:#72e3bd; cursor:pointer; }
+.life-metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+.life-metric { padding:13px 15px; display:flex; flex-direction:column; gap:5px; }
+.life-metric span { color:#7f99ae; font-size:9px; letter-spacing:1px; }
+.life-metric strong { color:#dcf1ec; font-size:21px; }
+.life-columns { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(290px,1fr); gap:14px; align-items:start; }
+.life-columns .panel { padding:14px; }
+.organism-list { display:flex; flex-direction:column; gap:9px; max-height: min(68vh, 760px); overflow-y:auto; overscroll-behavior:contain; padding-right:6px; }
+.life-side { display:flex; flex-direction:column; gap:9px; }
+.organism-card { border:1px solid #24384d; border-radius:9px; background:#0c1723; padding:11px; display:flex; flex-direction:column; gap:7px; }
+.organism-title { display:flex; align-items:center; gap:7px; color:#69dcb5; }
+.organism-title strong { color:#d9e9f1; font-size:12px; }
+.organism-title span { margin-left:auto; color:#8ea4b5; font-size:10px; }
+.organism-meta,.organism-card small { color:#8198aa; font-size:9px; }
+.life-bars { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.life-bars label { display:grid; grid-template-columns:58px 1fr 30px; gap:5px; align-items:center; color:#91a8b7; font-size:9px; }
+.life-bars progress,.resource-row progress { width:100%; height:6px; accent-color:#62d8ad; }
+.resource-row { display:grid; grid-template-columns:90px 1fr 24px; gap:9px; align-items:center; padding:7px 2px; color:#afc0cd; font-size:10px; }
+.resource-row b { text-align:right; color:#d8e8ed; }
+.life-events { display:flex; flex-direction:column; gap:8px; max-height:350px; overflow:auto; }
+.life-events div { display:flex; flex-direction:column; gap:3px; border-bottom:1px solid #1e3042; padding-bottom:7px; }
+.life-events b { color:#6bdab5; text-transform:uppercase; font-size:9px; }
+.life-events span { color:#a5b8c5; font-size:10px; line-height:1.4; }
+.brain-inspect { align-self:flex-start; border:1px solid #2c594f; background:#102521; color:#75d8b9; border-radius:6px; padding:5px 8px; font-size:9px; cursor:pointer; }
+.brain-query { display:flex; gap:6px; margin-top:10px; }
+.brain-query input { min-width:0; flex:1; border:1px solid #294459; border-radius:6px; background:#09131e; color:#d9e9f1; padding:7px; font-size:10px; }
+.brain-query button { border:1px solid #2c594f; background:#102521; color:#75d8b9; border-radius:6px; padding:6px 9px; font-size:9px; cursor:pointer; }
+@media (max-width:760px) { .life-hero { align-items:flex-start; flex-direction:column; } .life-columns { grid-template-columns:1fr; } .life-metrics { grid-template-columns:1fr 1fr; } }
