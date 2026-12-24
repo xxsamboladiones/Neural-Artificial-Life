@@ -337,8 +337,16 @@ app.get("/api/life/organisms/:id/brain", (req, res) => {
   const organism = lifeWorld.organisms.find((item) => item.id === req.params.id);
   if (!organism) return res.status(404).json({ error: "Organismo não encontrado." });
   const adapter = getOrganismBrain(organism.id);
-  const cues = typeof req.query.cues === "string" ? req.query.cues.split(",").map((item) => item.trim()).filter(Boolean) : [];
-  return res.json({ organismId: organism.id, brainReference: organism.brainReference, summary: adapter.summary(), recalled: cues.length ? adapter.recall(cues) : [] });
+  const cues = typeof req.query.cues === "string"
+    ? req.query.cues.split(",").map((item) => item.trim()).filter(Boolean).slice(0, 8)
+    : [];
+  return res.json({
+    organismId: organism.id,
+    organismName: organism.name,
+    brainReference: organism.brainReference,
+    ...adapter.inspect(cues),
+    recalled: cues.length ? adapter.recall(cues) : [],
+  });
 });
 app.post("/api/life/start", operatorGuard, (_req, res) => {
   lifeWorld = setWorldRunning(lifeWorld, true);
