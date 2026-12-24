@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+# Local neural memory and SQLite sidecar files
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.bak-*

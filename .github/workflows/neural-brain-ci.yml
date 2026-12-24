@@ -1,0 +1,54 @@
+name: Neural Brain CI
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - "**"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run Neural Core and stability tests
+        run: npm test
+      - name: Type-check server and frontend, then build
+        run: npm run build
+      - name: Smoke test production server and UI
+        env:
+          HOST: 127.0.0.1
+          PORT: "3210"
+          NEURAL_BRAIN_DB: /tmp/neural-brain-ci.sqlite
+        run: |
+          npm start > /tmp/neural-brain-start.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+
+          for attempt in $(seq 1 20); do
+            if curl --silent --fail http://127.0.0.1:3210/ -o /tmp/neural-brain-index.html; then
+              break
+            fi
+            sleep 0.25
+          done
+
+          if [ ! -s /tmp/neural-brain-index.html ]; then
+            cat /tmp/neural-brain-start.log
+            echo "Production UI did not respond."
+            exit 1
+          fi
+
+          grep -q '<div id="root"></div>' /tmp/neural-brain-index.html
+          curl --silent --show-error --fail http://127.0.0.1:3210/api/state -o /tmp/neural-brain-state.json
+          node -e 'const state = JSON.parse(require("node:fs").readFileSync("/tmp/neural-brain-state.json", "utf8")); if (!Array.isArray(state.neurons) || !Array.isArray(state.synapses) || !state.stats) process.exit(1);'
