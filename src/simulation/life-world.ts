@@ -52,17 +52,21 @@ export function advanceWorld(world: LifeWorld): LifeWorld {
   for (const organism of world.organisms) {
     if (organism.status !== "alive") continue;
     organism.age++; organism.actions++;
-    const need = organism.energy < 38 ? "rest" : organism.curiosity * organism.genome.exploration > 38 ? "explore" : "rest";
+    // Curiosity is renewable: without recovery during rest, organisms with low
+    // initial traits can become permanently trapped in the rest action.
+    const explorationDrive = organism.curiosity * 0.7 + organism.genome.exploration * 30;
+    const need = organism.energy < 38 || explorationDrive <= 35 ? "rest" : "explore";
     if (need === "rest") {
       organism.energy = Math.min(100, organism.energy + 15 * (0.7 + organism.genome.energyEfficiency * 0.6));
+      organism.curiosity = Math.min(100, organism.curiosity + 8 + organism.genome.adaptability * 2);
       organism.stress = Math.max(0, organism.stress - 8);
-      addEvent(world, "rest", organism, "Recovered energy");
+      addEvent(world, "rest", organism, "Recovered energy and curiosity");
     } else {
       const cost = 7 * (1.25 - organism.genome.energyEfficiency * 0.5);
       organism.energy -= cost;
       const resource = world.resources[organism.region];
       const gain = (4 + organism.genome.adaptability * 5) * (resource > 0 ? 1 : 0.2);
-      organism.curiosity = Math.max(0, organism.curiosity - 3);
+      organism.curiosity = Math.max(0, organism.curiosity - 12);
       organism.fitness += gain * 0.1;
       world.resources[organism.region] = Math.max(0, resource - 0.4);
       addEvent(world, "explore", organism, `${organism.region}: +${gain.toFixed(1)} adaptation; ${cost.toFixed(1)} energy`);
